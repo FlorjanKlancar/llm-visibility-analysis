@@ -10,7 +10,7 @@ if (!parsed.success) {
 }
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["pino", "pino-pretty"],
 };
 
 export default nextConfig;
