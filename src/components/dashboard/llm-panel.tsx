@@ -1,4 +1,5 @@
 import { Check, LoaderCircle } from "lucide-react";
+import { pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AggregatesPayload } from "@/types/analysis";
 
@@ -13,11 +14,6 @@ type Props = {
   cellsDone: number;
   cellsTotal: number;
 };
-
-function pct(n: number, d: number): number {
-  if (!d) return 0;
-  return Math.round((n / d) * 1000) / 10;
-}
 
 export function LLMPanel({ llm, state, marketShare, brand, cellsDone, cellsTotal }: Props) {
   const isReady = state === "loading" || state === "done";
@@ -34,13 +30,14 @@ export function LLMPanel({ llm, state, marketShare, brand, cellsDone, cellsTotal
     <div
       className="relative rounded-[16px] border border-border bg-background p-5 transition-opacity duration-[400ms]"
       style={{ opacity: state === "pending" ? 0.5 : 1 }}
+      aria-busy={state === "loading"}
     >
       <div className="mb-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <LLMIconBox llm={llm} active={state === "loading"} />
           <div>
             <div className="text-[14px] font-semibold text-foreground">{llm}</div>
-            <div className="font-mono text-[11.5px] text-muted-foreground">
+            <div className="font-mono text-[11.5px] text-muted-foreground" aria-live="polite">
               {state === "pending" && "queued"}
               {state === "loading" && `querying ${cellsTotal} prompts…`}
               {state === "done" && `complete · ${cellsDone}/${cellsTotal}`}

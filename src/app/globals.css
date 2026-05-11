@@ -88,7 +88,7 @@
   --lva-positive: #5a7a3f;
   --lva-warning: #b8862e;
   --lva-bar: #1c1814;
-  --lva-bar-alt: #9a9382;
+  --lva-bar-alt: #6b9fd4;
   --lva-card-shadow:
     0 1px 0 rgba(0, 0, 0, 0.02), 0 2px 6px rgba(40, 30, 15, 0.04);
   --lva-input-shadow:
@@ -184,10 +184,10 @@
 }
 @keyframes lva-shimmer {
   0% {
-    background-position: -200px 0;
+    transform: translateX(-100%);
   }
   100% {
-    background-position: calc(200px + 100%) 0;
+    transform: translateX(100%);
   }
 }
 @keyframes lva-bar-fill {
@@ -199,20 +199,24 @@
   }
 }
 
-.lva-anim-pulse {
+.lva-anim-pulse,
+.anim-pulse {
   animation: lva-pulse 1s ease-in-out infinite;
 }
-.lva-anim-slidein {
+.lva-anim-slidein,
+.anim-slidein {
   animation: lva-slidein 0.35s ease-out;
 }
-.lva-anim-spin {
+.lva-anim-spin,
+.anim-spin {
   animation: lva-spin 0.9s linear infinite;
 }
-.lva-anim-shimmer {
-  animation: lva-shimmer 1.4s linear infinite;
-  background-size: 200px 100%;
+.lva-anim-shimmer,
+.anim-shimmer {
+  animation: lva-shimmer 1.5s ease-in-out infinite;
 }
-.lva-anim-bar-fill {
+.lva-anim-bar-fill,
+.anim-bar-fill {
   animation: lva-bar-fill 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   transform-origin: left;
 }

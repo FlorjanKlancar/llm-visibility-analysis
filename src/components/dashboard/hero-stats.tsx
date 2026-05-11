@@ -29,9 +29,15 @@ export function HeroStats({ aggregates, brand, promptCount }: Props) {
       >
         <Eyebrow>Overall visibility</Eyebrow>
         <div className="flex items-baseline gap-2">
-          <div className="font-mono text-6xl font-medium leading-none tracking-[-0.04em] text-foreground">
+          <div
+            role="img"
+            className="font-mono text-6xl font-medium leading-none tracking-[-0.04em] text-foreground"
+            aria-label={`${display(visOverall)}% overall visibility`}
+          >
             {display(visOverall)}
-            <span className="text-3xl text-muted-foreground">%</span>
+            <span className="text-3xl text-muted-foreground" aria-hidden>
+              %
+            </span>
           </div>
         </div>
         <div className="text-[13px] leading-[1.5] text-muted-foreground">

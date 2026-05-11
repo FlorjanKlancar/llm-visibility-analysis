@@ -1,6 +1,8 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { validateBrand } from "@/lib/validation";
 import type { GeneratedPrompt } from "@/types/prompts";
 
 export type PreparedAnalysis = {
@@ -33,6 +35,8 @@ export function PrepareConfirmPanel({
   prompts: GeneratedPrompt[];
   setPrompts: React.Dispatch<React.SetStateAction<GeneratedPrompt[]>>;
 }) {
+  const brandError = brand.length > 0 ? validateBrand(brand) : null;
+
   function updatePrompt(id: string, text: string) {
     setPrompts((prev) => prev.map((p) => (p.id === id ? { ...p, text } : p)));
   }
@@ -83,8 +87,18 @@ export function PrepareConfirmPanel({
             id="brand"
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            className="w-full rounded-[12px] border border-border bg-background px-3 py-2 font-mono text-[14px] text-foreground outline-none focus:border-border-strong"
+            aria-invalid={brandError !== null}
+            aria-describedby={brandError ? "brand-error" : undefined}
+            className={cn(
+              "w-full rounded-[12px] border bg-background px-3 py-2 font-mono text-[14px] text-foreground outline-none focus:border-border-strong",
+              brandError ? "border-destructive" : "border-border",
+            )}
           />
+          {brandError && (
+            <p id="brand-error" role="alert" className="text-[12px] text-destructive">
+              {brandError}
+            </p>
+          )}
           <p className="text-[12px] text-muted-foreground">
             Detected from <span className="font-mono text-foreground">{prepared.url}</span> ·{" "}
             <span className="ml-1 inline-block rounded-[4px] bg-secondary px-1.5 py-[1px] font-mono text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">

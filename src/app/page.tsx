@@ -74,7 +74,15 @@ export default async function HomePage({
                         {r.overall_visibility.toFixed(1)}%
                       </span>
                     ) : r.finished_at === null ? (
-                      <span className="text-warning">Running</span>
+                      <span className="flex items-center gap-1.5 text-warning">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning anim-pulse"
+                          aria-hidden
+                        />
+                        Running
+                      </span>
+                    ) : r.analysis_error ? (
+                      <span className="text-muted-foreground">Cancelled</span>
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}

@@ -2,11 +2,14 @@ import "server-only";
 import { nanoid } from "nanoid";
 import { runAnalysis } from "@/lib/analysis/orchestrate";
 import { finalizeAnalysis, markStaleJobsAsInterrupted, saveAnalysisStub } from "@/lib/db";
+import logger from "@/lib/logger";
 import type { AnalysisEvent } from "@/lib/streaming/events";
 import type { AnalysisResult } from "@/types/analysis";
 import type { GeneratedPrompt } from "@/types/prompts";
 import { getOrCreateBus, scheduleBusCleanup } from "./event-bus";
 import type { JobEventSink } from "./job-sink";
+
+const log = logger.child({ module: "runner" });
 
 const MAX_CONCURRENCY = 3;
 
@@ -17,8 +20,11 @@ function ensureInit() {
   try {
     const swept = markStaleJobsAsInterrupted();
     if (swept > 0) {
+      log.info({ swept }, "Marked stale jobs as interrupted");
     }
-  } catch (_err) {}
+  } catch (err) {
+    log.error({ err }, "Failed to mark stale jobs as interrupted");
+  }
 }
 
 type JobInput = {
@@ -141,6 +147,7 @@ async function runOne(job: JobInput) {
       signal: ctrl.signal,
     });
   } catch (err) {
+    log.error({ err, jobId: job.id }, "Unhandled error in runOne");
     const message = err instanceof Error ? err.message : "Unexpected error";
     sink.emit("analysis.error", { message });
     sink.emit("done", { finishedAt: new Date().toISOString(), durationMs: 0 });

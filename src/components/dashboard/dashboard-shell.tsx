@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { derivedLoadingStep } from "@/lib/dashboard/adapters";
@@ -123,7 +124,7 @@ export function DashboardShell({
         elapsedMs={elapsedMs}
       />
 
-      {error && (
+      {error && aggregates && (
         <div className="mx-auto mt-4 w-full max-w-6xl rounded-[12px] border border-warning bg-secondary px-4 py-3 text-[13px] text-foreground">
           <strong>Analysis error:</strong> {error}
         </div>
@@ -178,6 +179,23 @@ export function DashboardShell({
               {cellsDone} / {cellsTotal} cells complete
             </div>
           </>
+        ) : status === "error" && !aggregates ? (
+          <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-4 px-7 py-20 text-center">
+            <p className="text-[15px] font-medium text-foreground">
+              {error === "Cancelled" ? "Analysis was cancelled" : "Analysis failed"}
+            </p>
+            <p className="text-[13px] text-muted-foreground">
+              {error === "Cancelled"
+                ? "No results were saved. Start a new analysis to see how your brand performs."
+                : (error ?? "An unexpected error occurred.")}
+            </p>
+            <Link
+              href="/"
+              className="mt-2 rounded-lg border border-border bg-secondary px-4 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary/80"
+            >
+              Start new analysis
+            </Link>
+          </div>
         ) : (
           <>
             {aggregates && (
@@ -199,7 +217,7 @@ export function DashboardShell({
 
             {tab === "overview" && aggregates && (
               <div
-                className="grid items-start gap-5"
+                className="grid items-stretch gap-5"
                 style={{ gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)" }}
               >
                 <BrandMentionsTable aggregates={aggregates} brand={meta.brand} />

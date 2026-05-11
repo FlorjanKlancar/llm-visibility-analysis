@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, Zap } from "lucide-react";
 import type { LoadingStepState } from "@/lib/dashboard/adapters";
 import type { PhaseName } from "@/lib/streaming/events";
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ export function LoadingProgressHero({ state, domain }: Props) {
       ? "done"
       : openai === "done" && gemini === "done"
         ? "done"
-        : openai !== "pending" || gemini !== "pending"
+        : step >= 2 || openai !== "pending" || gemini !== "pending"
           ? "active"
           : "pending";
 
@@ -97,6 +97,8 @@ export function LoadingProgressHero({ state, domain }: Props) {
     <div
       className="rounded-[16px] border border-border bg-secondary p-7"
       style={{ boxShadow: "var(--card-shadow)" }}
+      aria-live="polite"
+      aria-busy={step < 4}
     >
       <div className="mb-4 flex items-baseline justify-between">
         <div>
@@ -164,6 +166,22 @@ export function LoadingProgressHero({ state, domain }: Props) {
           );
         })}
       </div>
+
+      {step < 4 && (
+        <div className="mt-4 flex items-center gap-2.5 rounded-lg bg-surface-sunk px-3 py-2.5">
+          <Zap size={13} className="shrink-0 text-lva-accent" />
+          <span className="text-[12.5px] text-muted-foreground">
+            Up to 3 analyses can run in parallel —{" "}
+            <a
+              href="/"
+              className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+            >
+              go to home
+            </a>{" "}
+            to start another.
+          </span>
+        </div>
+      )}
     </div>
   );
 }

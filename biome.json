@@ -105,7 +105,7 @@
       }
     },
     {
-      "includes": ["scripts/**/*.ts", "**/scripts/**/*.ts"],
+      "includes": ["scripts/**/*.ts", "**/scripts/**/*.ts", "next.config.ts"],
       "linter": {
         "rules": {
           "suspicious": {

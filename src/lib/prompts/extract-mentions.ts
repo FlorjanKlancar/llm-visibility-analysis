@@ -1,6 +1,6 @@
 import "server-only";
 import { openai } from "@ai-sdk/openai";
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 import type { CellMentions, MentionsExtraction } from "@/types/analysis";
 import type { LlmProvider } from "@/types/llm";
@@ -58,14 +58,14 @@ export async function extractMentions(
     ),
   ].join("\n");
 
-  const { object } = await generateObject({
+  const result = await generateText({
     model: openai(MODELS.openaiJudge),
-    schema: outputSchema,
+    output: Output.object({ schema: outputSchema }),
     system: SYSTEM,
     prompt: userPrompt,
     temperature: 0,
   });
 
-  const perCell: CellMentions[] = object.perCell;
-  return { perCell, canonicalBrands: object.canonicalBrands };
+  const perCell: CellMentions[] = result.output.perCell;
+  return { perCell, canonicalBrands: result.output.canonicalBrands };
 }

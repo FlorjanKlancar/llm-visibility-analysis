@@ -1,5 +1,6 @@
 import "server-only";
 import * as cheerio from "cheerio";
+import logger from "@/lib/logger";
 import { LIMITS, SCRAPE_USER_AGENT, TIMEOUTS } from "./config";
 
 export type ScrapedSite = {
@@ -48,8 +49,9 @@ export async function scrapeSite(rawUrl: string): Promise<ScrapedSite> {
         Accept: "text/html,application/xhtml+xml",
       },
     });
-  } catch {
+  } catch (err) {
     clearTimeout(timer);
+    logger.warn({ err, url }, "Scrape fetch failed");
     throw new ScrapeError("Failed to fetch site", "FETCH_FAILED");
   }
   clearTimeout(timer);

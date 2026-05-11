@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import logger from "@/lib/logger";
 import { generatePrompts } from "@/lib/prompts/generate-prompts";
-import { ipFromRequest, rateLimit } from "@/lib/rate-limit";
 import { fallbackContextFromUrl, type ScrapedSite, ScrapeError, scrapeSite } from "@/lib/scrape";
 
 export const runtime = "nodejs";
@@ -9,22 +9,12 @@ export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({ url: z.string().min(3).max(2048) });
 
-const HOUR_MS = 60 * 60 * 1000;
-
 export async function POST(req: NextRequest) {
-  const ip = ipFromRequest(req);
-  const limit = rateLimit(`prepare:${ip}`, 10, HOUR_MS);
-  if (!limit.ok) {
-    return NextResponse.json(
-      { error: "Too many requests. Try again later.", code: "RATE_LIMITED" },
-      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
-    );
-  }
-
   let parsed: { url: string };
   try {
     parsed = bodySchema.parse(await req.json());
-  } catch {
+  } catch (err) {
+    logger.warn({ err }, "Invalid request body");
     return NextResponse.json(
       { error: "Invalid request body", code: "BAD_REQUEST" },
       { status: 400 },
@@ -39,6 +29,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof ScrapeError && err.code === "INVALID_URL") {
       return NextResponse.json({ error: err.message, code: err.code }, { status: 400 });
     }
+    logger.warn({ err, url: parsed.url }, "Scrape failed, using fallback context");
     site = fallbackContextFromUrl(parsed.url);
     scrapeFailed = true;
   }
@@ -53,7 +44,8 @@ export async function POST(req: NextRequest) {
       prompts: result.prompts,
       scrapeFailed,
     });
-  } catch (_err) {
+  } catch (err) {
+    logger.error({ err }, "Prompt generation failed");
     return NextResponse.json(
       { error: "Failed to generate prompts. Try again in a moment.", code: "LLM_FAILED" },
       { status: 502 },

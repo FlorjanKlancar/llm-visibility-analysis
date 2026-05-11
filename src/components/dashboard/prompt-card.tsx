@@ -1,4 +1,5 @@
 import { cellKey, cellMentionsToBrandCounts } from "@/lib/dashboard/adapters";
+import { pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CellResult, MentionsExtraction } from "@/types/analysis";
 import type { Citation } from "@/types/llm";
@@ -10,11 +11,6 @@ type Props = {
   mentions: MentionsExtraction | null;
   brand: string;
 };
-
-function pct(n: number, d: number): number {
-  if (!d) return 0;
-  return Math.round((n / d) * 1000) / 10;
-}
 
 function safeDomain(url: string): string {
   try {
@@ -74,20 +70,34 @@ function PromptSide({
           <LLMIcon llm={llm} />
           {llm}
         </div>
-        <div
-          className={cn(
-            "rounded-[4px] px-1.5 py-[2px] font-mono text-[11.5px] font-medium",
-            target ? "bg-accent text-accent-foreground" : "bg-surface-sunk text-muted-foreground",
-          )}
-        >
-          {cell?.status === "error"
+        {(() => {
+          const isError = cell?.status === "error";
+          const isPending = cell?.status !== "done" && !isError;
+          const statusLabel = isError
             ? "errored"
-            : cell?.status !== "done"
+            : isPending
               ? "pending"
               : target
                 ? `${visible}% you`
-                : "not mentioned"}
-        </div>
+                : "not mentioned";
+          const badgeCn = isError
+            ? "bg-destructive/15 text-destructive"
+            : isPending
+              ? "bg-warning/15 text-warning"
+              : target
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                : "bg-surface-sunk text-muted-foreground";
+          return (
+            <div
+              className={cn(
+                "rounded-[4px] px-1.5 py-[2px] font-mono text-[11.5px] font-medium",
+                badgeCn,
+              )}
+            >
+              {statusLabel}
+            </div>
+          );
+        })()}
       </div>
 
       {cell?.status === "error" ? (

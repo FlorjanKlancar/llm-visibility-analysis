@@ -1,6 +1,6 @@
 import "server-only";
 import { openai } from "@ai-sdk/openai";
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { nanoid } from "nanoid";
 import { type GeneratedPrompt, promptGenerationSchema } from "@/types/prompts";
 import { MODELS } from "../config";
@@ -48,18 +48,18 @@ export async function generatePrompts(site: ScrapedSite): Promise<{
     .filter(Boolean)
     .join("\n");
 
-  const { object } = await generateObject({
+  const result = await generateText({
     model: openai(MODELS.openaiMain),
-    schema: promptGenerationSchema,
+    output: Output.object({ schema: promptGenerationSchema }),
     system: SYSTEM,
     prompt: userContent,
     temperature: 0.4,
   });
 
   return {
-    prompts: object.prompts.map((p) => ({ id: nanoid(8), stage: p.stage, text: p.text })),
-    siteSummary: object.siteSummary,
-    brandGuess: object.brandGuess,
-    brandConfidence: object.brandConfidence,
+    prompts: result.output.prompts.map((p) => ({ id: nanoid(8), stage: p.stage, text: p.text })),
+    siteSummary: result.output.siteSummary,
+    brandGuess: result.output.brandGuess,
+    brandConfidence: result.output.brandConfidence,
   };
 }

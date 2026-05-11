@@ -1,5 +1,6 @@
 import "server-only";
 import { RETRY, TIMEOUTS } from "../config";
+import logger from "../logger";
 
 export class LlmTimeoutError extends Error {
   constructor() {
@@ -37,6 +38,7 @@ export async function withRateLimitRetry<T>(fn: () => Promise<T>): Promise<T> {
     } catch (err) {
       lastErr = err;
       if (i === RETRY.backoffsMs.length || !isRateLimit(err)) throw err;
+      logger.warn({ attempt: i + 1, backoffMs: RETRY.backoffsMs[i] }, "Rate limit hit, retrying");
       await new Promise((r) => setTimeout(r, RETRY.backoffsMs[i]));
     }
   }

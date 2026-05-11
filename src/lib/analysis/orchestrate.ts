@@ -10,8 +10,10 @@ import type { Citation, LlmProvider } from "@/types/llm";
 import type { GeneratedPrompt } from "@/types/prompts";
 import { LIMITS } from "../config";
 import { finalizeAnalysis, updateAnalysisPayload } from "../db";
+import { cellKey } from "../format";
 import type { JobEventSink } from "../jobs/job-sink";
 import { askGemini, askOpenAI } from "../llm/clients";
+import logger from "../logger";
 import { extractMentions } from "../prompts/extract-mentions";
 import { type CellInputForRecs, generateRecommendations } from "../prompts/recommendations";
 import type { PhaseName } from "../streaming/events";
@@ -43,10 +45,6 @@ type CellRecord = {
   error?: string;
 };
 
-function cellKey(promptId: string, provider: LlmProvider) {
-  return `${promptId}:${provider}` as const;
-}
-
 export async function runAnalysis(args: {
   id: string;
   url: string;
@@ -59,6 +57,7 @@ export async function runAnalysis(args: {
 }) {
   const { id, url, brand, siteSummary, prompts, sink, signal, startedAt } = args;
   const startTs = new Date(startedAt).getTime();
+  const log = logger.child({ analysisId: id, brand });
 
   const result: AnalysisResult = {
     meta: { url, brand, prompts, startedAt },
@@ -72,6 +71,7 @@ export async function runAnalysis(args: {
     result.cells[cellKey(p.id, "gemini")] = { status: "pending" };
   }
 
+  log.info({ url, promptCount: prompts.length }, "Analysis started");
   sink.emit("meta", { id, url, brand, prompts, startedAt });
 
   const heartbeat = setInterval(() => {
@@ -127,6 +127,7 @@ export async function runAnalysis(args: {
             updateAnalysisPayload(id, result);
           } catch (err) {
             const message = sanitizeLlmError(err, `cell:${provider}`);
+            log.warn({ err, promptId: p.id, provider }, "Cell failed");
             cell.error = message;
             result.cells[cellKey(p.id, provider)] = { status: "error", error: message };
             sink.emit("cell.error", { promptId: p.id, provider, error: message });
@@ -176,6 +177,7 @@ export async function runAnalysis(args: {
       });
     } catch (err) {
       const message = sanitizeLlmError(err, "extract_mentions");
+      log.error({ err }, "Mention extraction failed");
       result.analysisError = message;
       sink.emit("analysis.error", { message });
       await runPhase("persisting", () => {
@@ -237,6 +239,7 @@ export async function runAnalysis(args: {
       updateAnalysisPayload(id, result);
     } catch (err) {
       const message = sanitizeLlmError(err, "recommendations");
+      log.warn({ err }, "Recommendations failed");
       result.analysisError = message;
       sink.emit("analysis.error", { message });
     }
@@ -250,10 +253,22 @@ export async function runAnalysis(args: {
       });
     });
 
+    log.info({ durationMs: Date.now() - startTs }, "Analysis complete");
     sink.emit("done", {
       finishedAt: new Date().toISOString(),
       durationMs: Date.now() - startTs,
     });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      log.info("Analysis cancelled");
+      result.analysisError = "Cancelled";
+      finalizeAnalysis({ id, finishedAt: Date.now(), overallVisibility: null, payload: result });
+      sink.emit("analysis.error", { message: "Cancelled" });
+      sink.emit("done", { finishedAt: new Date().toISOString(), durationMs: Date.now() - startTs });
+      return;
+    }
+    log.error({ err }, "Unexpected error in runAnalysis");
+    throw err;
   } finally {
     clearInterval(heartbeat);
   }

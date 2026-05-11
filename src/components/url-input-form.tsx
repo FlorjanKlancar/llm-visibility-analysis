@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { validateUrl } from "@/lib/validation";
 
 type PrepareResponse = {
   url: string;
@@ -17,15 +18,8 @@ type PrepareResponse = {
 
 const EXAMPLES = ["linear.app", "notion.so", "vercel.com", "stripe.com"];
 
-const DOMAIN_RE =
-  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?::\d+)?(?:\/[^\s]*)?$/i;
-
 function stripProtocol(value: string): string {
   return value.replace(/^\s*https?:\/\/+/i, "").replace(/^\s+/, "");
-}
-
-function isValidDomain(value: string): boolean {
-  return DOMAIN_RE.test(value.trim());
 }
 
 export function UrlInputForm({ initialUrl = "" }: { initialUrl?: string }) {
@@ -34,14 +28,16 @@ export function UrlInputForm({ initialUrl = "" }: { initialUrl?: string }) {
   const [loading, setLoading] = useState(false);
 
   const trimmed = url.trim();
-  const valid = trimmed.length > 0 && isValidDomain(trimmed);
-  const showError = trimmed.length > 0 && !valid;
+  const urlError = trimmed.length > 0 ? validateUrl(trimmed) : null;
+  const valid = trimmed.length > 0 && !urlError;
+  const showError = !!urlError;
 
   async function submit(value: string) {
     const cleaned = stripProtocol(value).trim();
     if (!cleaned) return;
-    if (!isValidDomain(cleaned)) {
-      toast.error("Enter a valid domain (e.g. yourbrand.com)");
+    const err = validateUrl(cleaned);
+    if (err) {
+      toast.error(err);
       return;
     }
     setLoading(true);
@@ -57,8 +53,12 @@ export function UrlInputForm({ initialUrl = "" }: { initialUrl?: string }) {
         toast.error(msg);
         return;
       }
-      sessionStorage.setItem("llmv:prepare", JSON.stringify(json));
-      router.push("/analyze");
+      try {
+        sessionStorage.setItem("llmv:prepare", JSON.stringify(json));
+        router.push("/analyze");
+      } catch {
+        toast.error("Could not save session data. Try a different browser.");
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Network error");
     } finally {
@@ -107,9 +107,9 @@ export function UrlInputForm({ initialUrl = "" }: { initialUrl?: string }) {
         </Button>
       </form>
 
-      {showError && (
+      {showError && urlError && (
         <p className="-mt-2 text-[12px] text-accent-foreground" role="alert">
-          Enter a valid domain (e.g. yourbrand.com) — no http:// needed.
+          {urlError}
         </p>
       )}
 

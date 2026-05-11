@@ -46,8 +46,12 @@ export default function AnalyzePage() {
     );
   }
 
+  const brandTrimmed = brand.trim();
   const canRun =
-    !submitting && brand.trim().length > 0 && prompts.every((p) => p.text.trim().length > 0);
+    !submitting &&
+    brandTrimmed.length >= 2 &&
+    brandTrimmed.length <= 60 &&
+    prompts.every((p) => p.text.trim().length > 0);
 
   async function startRun() {
     if (!prepared || submitting) return;

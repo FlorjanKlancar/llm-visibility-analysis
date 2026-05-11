@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { LoaderCircle, Sparkles } from "lucide-react";
 import { type FlatRecommendation, flattenRecommendations } from "@/lib/dashboard/adapters";
 import type { Recommendations as RecsType } from "@/types/analysis";
 
@@ -35,7 +35,14 @@ export function Recommendations({ recs }: Props) {
       </div>
       {items.length === 0 ? (
         <div className="text-[13px] text-muted-foreground">
-          {recs ? "No actionable recommendations." : "Pending — generated after analysis."}
+          {recs ? (
+            "No actionable recommendations."
+          ) : (
+            <span className="flex items-center gap-2">
+              <LoaderCircle size={13} className="anim-spin shrink-0" aria-hidden />
+              Generating recommendations…
+            </span>
+          )}
         </div>
       ) : (
         <div className="grid gap-2.5 md:grid-cols-2">

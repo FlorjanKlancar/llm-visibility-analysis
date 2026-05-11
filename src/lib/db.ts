@@ -2,6 +2,7 @@ import "server-only";
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import logger from "@/lib/logger";
 import type { AnalysisResult } from "@/types/analysis";
 
 const DB_PATH = join(process.cwd(), "data", "analyses.db");
@@ -36,6 +37,7 @@ export type AnalysisRow = {
   started_at: number;
   finished_at: number | null;
   overall_visibility: number | null;
+  analysis_error?: string | null;
 };
 
 export function saveAnalysisStub(args: {
@@ -95,14 +97,16 @@ export function getAnalysis(id: string): { row: AnalysisRow; result: AnalysisRes
     const result = JSON.parse(row.payload) as AnalysisResult;
     const { payload: _payload, ...meta } = row;
     return { row: meta as AnalysisRow, result };
-  } catch {
+  } catch (err) {
+    logger.warn({ id, err }, "[db] Failed to parse JSON for analysis");
     return null;
   }
 }
 
 export function recentAnalyses(limit = 10): AnalysisRow[] {
   const stmt = getDb().query(
-    `SELECT id, url, brand, started_at, finished_at, overall_visibility
+    `SELECT id, url, brand, started_at, finished_at, overall_visibility,
+            json_extract(payload, '$.analysisError') as analysis_error
      FROM analyses
      ORDER BY started_at DESC
      LIMIT $limit`,
@@ -126,7 +130,8 @@ export function markStaleJobsAsInterrupted(message = "Server restarted during an
     let parsed: AnalysisResult;
     try {
       parsed = JSON.parse(row.payload) as AnalysisResult;
-    } catch {
+    } catch (err) {
+      logger.warn({ id: row.id, err }, "[db] Failed to parse stale job payload, using empty stub");
       parsed = {
         meta: {
           url: "",

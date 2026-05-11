@@ -27,7 +27,11 @@ export function TabBar({
           {TABS.map((t) => {
             const count = counts[t.id];
             return (
-              <TabsTrigger key={t.id} value={t.id} className="text-[13.5px] [&::after]:bg-ring">
+              <TabsTrigger
+                key={t.id}
+                value={t.id}
+                className="cursor-pointer text-[13.5px] [&::after]:bg-ring"
+              >
                 {t.label}
                 {count != null && (
                   <span

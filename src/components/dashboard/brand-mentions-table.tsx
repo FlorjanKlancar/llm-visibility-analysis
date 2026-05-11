@@ -1,8 +1,10 @@
 "use client";
 
+import { ArrowDown, ArrowUpDown, BarChart2 } from "lucide-react";
 import { type KeyboardEvent, useMemo, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AggregatesPayload } from "@/types/analysis";
 
@@ -21,18 +23,13 @@ type Row = {
 
 type SortKey = "openai" | "gemini" | "total" | "sharePct";
 
-function pct(n: number, d: number): number {
-  if (!d) return 0;
-  return Math.round((n / d) * 1000) / 10;
-}
-
 const COLS: { key: string; label: string; width: string; align?: "left" | "right" }[] = [
   { key: "rank", label: "#", width: "32px", align: "right" },
   { key: "brand", label: "Brand", width: "minmax(0, 1fr)" },
   { key: "openai", label: "ChatGPT", width: "80px", align: "right" },
   { key: "gemini", label: "Gemini", width: "80px", align: "right" },
   { key: "total", label: "Total", width: "60px", align: "right" },
-  { key: "sharePct", label: "Share", width: "180px" },
+  { key: "sharePct", label: "Share", width: "120px" },
 ];
 
 const SORTABLE: ReadonlySet<string> = new Set<SortKey>(["openai", "gemini", "total", "sharePct"]);
@@ -133,7 +130,7 @@ export function BrandMentionsTable({ aggregates, brand }: Props) {
   };
 
   return (
-    <div className="overflow-hidden rounded-[16px] border border-border bg-background">
+    <div className="flex h-full max-h-[640px] flex-col overflow-hidden rounded-[16px] border border-border bg-background">
       <div className="flex items-baseline justify-between border-b border-border px-5 py-3">
         <div>
           <div className="text-[14px] font-semibold text-foreground">Brand mentions</div>
@@ -162,8 +159,9 @@ export function BrandMentionsTable({ aggregates, brand }: Props) {
               {...(sortable && {
                 onClick: () => setSortBy(c.key as SortKey),
                 onKeyDown: (e: KeyboardEvent) => e.key === "Enter" && setSortBy(c.key as SortKey),
-                role: "button",
+                role: "columnheader",
                 tabIndex: 0,
+                "aria-sort": isSorted ? "descending" : "none",
               })}
               className={cn(isSorted ? "text-foreground" : "text-subtle")}
               style={{
@@ -172,14 +170,25 @@ export function BrandMentionsTable({ aggregates, brand }: Props) {
               }}
             >
               {c.label}
-              {isSorted && sortable && " ↓"}
+              {sortable && (
+                <span className="ml-1 inline-flex select-none" aria-hidden>
+                  {isSorted ? <ArrowDown size={10} /> : <ArrowUpDown size={10} />}
+                </span>
+              )}
             </div>
           );
         })}
       </div>
 
-      <ScrollArea viewportClassName="max-h-[520px]">
-        {rows.map((r, i) => renderRow(r, i))}
+      <ScrollArea className="flex-1 min-h-0" viewportClassName="h-full">
+        {rows.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-12 text-muted-foreground">
+            <BarChart2 size={24} strokeWidth={1.5} className="opacity-40" aria-hidden />
+            <span className="text-[13px]">No data found</span>
+          </div>
+        ) : (
+          rows.map((r, i) => renderRow(r, i))
+        )}
       </ScrollArea>
     </div>
   );

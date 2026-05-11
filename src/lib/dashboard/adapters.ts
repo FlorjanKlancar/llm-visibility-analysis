@@ -1,3 +1,4 @@
+import { cellKey as _cellKey } from "@/lib/format";
 import type { PhaseName } from "@/lib/streaming/events";
 import type {
   AggregatesPayload,
@@ -26,7 +27,7 @@ export type RankedCitationDomain = {
 export type DashboardCells = Record<string, CellResult>;
 
 export function cellKey(promptId: string, provider: LlmProvider): string {
-  return `${promptId}:${provider}`;
+  return _cellKey(promptId, provider);
 }
 
 /** Convert a marketShare list into a brand→count map. */
