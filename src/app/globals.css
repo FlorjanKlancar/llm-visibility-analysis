@@ -1,26 +1,218 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --color-lva-bg: var(--lva-bg);
+  --color-lva-surface: var(--lva-surface);
+  --color-lva-surface-sunk: var(--lva-surface-sunk);
+  --color-lva-border: var(--lva-border);
+  --color-lva-border-strong: var(--lva-border-strong);
+  --color-lva-text: var(--lva-text);
+  --color-lva-muted: var(--lva-muted);
+  --color-lva-subtle: var(--lva-subtle);
+  --color-lva-accent: var(--lva-accent);
+  --color-lva-accent-soft: var(--lva-accent-soft);
+  --color-lva-accent-text: var(--lva-accent-text);
+  --color-lva-positive: var(--lva-positive);
+  --color-lva-warning: var(--lva-warning);
+  --color-lva-bar: var(--lva-bar);
+  --color-lva-bar-alt: var(--lva-bar-alt);
+
+  /* Short-form aliases used in component code */
+  --color-subtle: var(--lva-subtle);
+  --color-surface-sunk: var(--lva-surface-sunk);
+  --color-positive: var(--lva-positive);
+  --color-warning: var(--lva-warning);
+  --color-border-strong: var(--lva-border-strong);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Warmth palette — cream + terracotta */
+  --lva-bg: #faf8f3;
+  --lva-surface: #f5f1e8;
+  --lva-surface-sunk: #ede8db;
+  --lva-border: #e3ddcd;
+  --lva-border-strong: #c8c0a8;
+  --lva-text: #1c1814;
+  --lva-muted: #6b6457;
+  --lva-subtle: #9a9382;
+  --lva-accent: #b8543c;
+  --lva-accent-soft: #f5e6df;
+  --lva-accent-text: #8e3a26;
+  --lva-positive: #5a7a3f;
+  --lva-warning: #b8862e;
+  --lva-bar: #1c1814;
+  --lva-bar-alt: #9a9382;
+  --lva-card-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.02), 0 2px 6px rgba(40, 30, 15, 0.04);
+  --lva-input-shadow:
+    0 1px 2px rgba(40, 30, 15, 0.05), 0 12px 32px rgba(40, 30, 15, 0.06);
+
+  /* Short-form aliases for inline var() usage in components */
+  --card-shadow: var(--lva-card-shadow);
+  --input-shadow: var(--lva-input-shadow);
+  --positive: var(--lva-positive);
+  --surface-sunk: var(--lva-surface-sunk);
+  --warning: var(--lva-warning);
+
+  /* Map shadcn semantic vars onto the Warmth palette so primitives inherit */
+  --background: var(--lva-bg);
+  --foreground: var(--lva-text);
+  --card: var(--lva-bg);
+  --card-foreground: var(--lva-text);
+  --popover: var(--lva-bg);
+  --popover-foreground: var(--lva-text);
+  --primary: var(--lva-text);
+  --primary-foreground: var(--lva-bg);
+  --secondary: var(--lva-surface);
+  --secondary-foreground: var(--lva-text);
+  --muted: var(--lva-surface);
+  --muted-foreground: var(--lva-muted);
+  --accent: var(--lva-accent-soft);
+  --accent-foreground: var(--lva-accent-text);
+  --destructive: oklch(0.55 0.18 27);
+  --border: var(--lva-border);
+  --input: var(--lva-border);
+  --ring: var(--lva-accent);
+  --chart-1: var(--lva-accent);
+  --chart-2: var(--lva-bar);
+  --chart-3: var(--lva-bar-alt);
+  --chart-4: var(--lva-warning);
+  --chart-5: var(--lva-positive);
+  --radius: 0.875rem; /* 14px — Warmth radius */
+  --sidebar: var(--lva-surface);
+  --sidebar-foreground: var(--lva-text);
+  --sidebar-primary: var(--lva-accent);
+  --sidebar-primary-foreground: var(--lva-bg);
+  --sidebar-accent: var(--lva-surface-sunk);
+  --sidebar-accent-foreground: var(--lva-text);
+  --sidebar-border: var(--lva-border);
+  --sidebar-ring: var(--lva-accent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family:
+      var(--font-geist-sans),
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    font-feature-settings: "ss01", "cv11";
+  }
+  html {
+    @apply font-sans;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Loading view animation primitives ──────────────────────────────── */
+@keyframes lva-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.4;
+  }
+}
+@keyframes lva-slidein {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes lva-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lva-shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+@keyframes lva-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.lva-anim-pulse {
+  animation: lva-pulse 1s ease-in-out infinite;
+}
+.lva-anim-slidein {
+  animation: lva-slidein 0.35s ease-out;
+}
+.lva-anim-spin {
+  animation: lva-spin 0.9s linear infinite;
+}
+.lva-anim-shimmer {
+  animation: lva-shimmer 1.4s linear infinite;
+  background-size: 200px 100%;
+}
+.lva-anim-bar-fill {
+  animation: lva-bar-fill 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: left;
 }
