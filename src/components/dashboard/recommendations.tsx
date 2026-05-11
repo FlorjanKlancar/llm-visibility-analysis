@@ -46,8 +46,8 @@ export function Recommendations({ recs }: Props) {
         </div>
       ) : (
         <div className="grid gap-2.5 md:grid-cols-2">
-          {items.map((r, i) => (
-            <RecCard key={`${r.title}-${i}`} r={r} />
+          {items.map((r) => (
+            <RecCard key={r.id} r={r} />
           ))}
         </div>
       )}

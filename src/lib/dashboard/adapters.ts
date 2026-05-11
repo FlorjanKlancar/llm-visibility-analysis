@@ -11,6 +11,7 @@ import type {
 import type { LlmProvider } from "@/types/llm";
 
 export type FlatRecommendation = {
+  id: string;
   severity: "high" | "medium" | "low";
   title: string;
   detail: string;
@@ -80,32 +81,36 @@ export function flattenRecommendations(recs: Recommendations | null): FlatRecomm
   if (!recs) return [];
   const out: FlatRecommendation[] = [];
 
-  for (const c of recs.underrepresentedChannels) {
+  for (const [i, c] of recs.underrepresentedChannels.entries()) {
     out.push({
+      id: `CHANNEL:${i}`,
       severity: c.priority,
       title: c.channel,
       detail: c.rationale,
       tag: "CHANNEL",
     });
   }
-  for (const d of recs.highValueCitationsToTarget) {
+  for (const [i, d] of recs.highValueCitationsToTarget.entries()) {
     out.push({
+      id: `CITATION:${i}`,
       severity: d.priority,
       title: d.domain,
       detail: d.suggestedAction,
       tag: "CITATION",
     });
   }
-  for (const g of recs.contentGaps) {
+  for (const [i, g] of recs.contentGaps.entries()) {
     out.push({
+      id: `GAP:${i}`,
       severity: "medium",
       title: g.topic,
       detail: g.rationale,
       tag: g.suggestedFormat.toUpperCase().replace(/_/g, " "),
     });
   }
-  for (const c of recs.competitorWatch) {
+  for (const [i, c] of recs.competitorWatch.entries()) {
     out.push({
+      id: `COMPETITOR:${i}`,
       severity: "low",
       title: c.competitor,
       detail: c.note,
